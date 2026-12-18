@@ -1,8 +1,8 @@
 class Pahest < Formula
-  desc "Local backup for AI apps: Claude Code and Codex sessions, readable offline"
+  desc "See and back up your Claude Code, Codex and Claude desktop app sessions"
   homepage "https://github.com/pahest/pahest"
-  url "https://github.com/pahest/pahest/archive/refs/tags/v0.1.3.tar.gz"
-  sha256 "bb9e69b3f5d78e608e670ef6b1e95aeec53cfdd86ce56d345ba985afddb36d72"
+  url "https://github.com/pahest/pahest/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "1ca312dcf6507db6f68f938673e1a73b0141bb5d4f8dc39ffbc00851a5cfaffb"
   license "MIT"
 
   depends_on :macos
@@ -19,6 +19,15 @@ class Pahest < Formula
 
   test do
     assert_match "pahest #{version}", shell_output("#{bin}/pahest --version")
-    assert_path_exists libexec/"pahest/templates/page.html"
+
+    # One short Claude Code session in a test home folder: back it up and look for its page.
+    ENV["HOME"] = testpath
+    (testpath/".claude/projects/-tmp-demo/s1.jsonl").write <<~JSONL
+      {"type":"user","timestamp":"2026-10-24T10:00:00.000Z","cwd":"/tmp/demo","sessionId":"s1","message":{"role":"user","content":"Say hello"}}
+      {"type":"assistant","timestamp":"2026-10-24T10:01:00.000Z","cwd":"/tmp/demo","sessionId":"s1","message":{"role":"assistant","content":[{"type":"text","text":"Hello"}]}}
+    JSONL
+    assert_match "Claude Code        1 session", shell_output("#{bin}/pahest backup #{testpath}/backups")
+    page = Dir["#{testpath}/backups/*/pages/claude-code/s1.html"].first
+    assert_match "Say hello", File.read(page)
   end
 end

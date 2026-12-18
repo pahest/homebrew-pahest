@@ -1,6 +1,6 @@
 # Homebrew tap for Pahest
 
-[Pahest](https://github.com/pahest/pahest) is a local backup for AI apps: it copies your Claude Code and Codex sessions on a Mac and makes them readable offline.
+[Pahest](https://github.com/pahest/pahest) shows your sessions with Claude Code, Codex and the Claude desktop app in your browser, on a Mac. It can also make a backup of them, and get files back from a backup.
 
 ```sh
 brew install pahest/pahest/pahest
